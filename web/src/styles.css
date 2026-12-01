@@ -132,3 +132,11 @@ ul { list-style: none; }
 .form-foot a { color: var(--primary); font-weight: 700; }
 .my-user { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 20px 16px; font-size: 15px; }
 .link-button { color: var(--sub); text-decoration: underline; }
+
+.field-row { display: flex; gap: 8px; }
+.field-row .button { flex-shrink: 0; min-width: 76px; min-height: 50px; padding: 0 12px; font-size: 14px; }
+.field-row .button:disabled { opacity: 0.6; }
+.field input:read-only { background: var(--surface); color: #4b5058; }
+.field-message { font-size: 13px; color: var(--success); font-weight: 700; }
+.field-message.field-error { color: var(--danger); }
+.form > .field-message { margin-top: -10px; }

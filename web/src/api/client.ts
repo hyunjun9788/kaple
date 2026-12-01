@@ -12,6 +12,7 @@ export class ApiError extends Error {
   fields: Record<string, string>
   retryAfter?: number
   remaining?: number
+  remainingAttempts?: number
   saleOpensAt?: string
 
   constructor(status: number, code: string, message: string, extra: Partial<ApiError> = {}) {
@@ -22,6 +23,7 @@ export class ApiError extends Error {
     this.fields = extra.fields ?? {}
     this.retryAfter = extra.retryAfter
     this.remaining = extra.remaining
+    this.remainingAttempts = extra.remainingAttempts
     this.saleOpensAt = extra.saleOpensAt
   }
 }
@@ -65,6 +67,7 @@ async function send<T>(path: string, options: RequestOptions, token?: string): P
         fields: data?.fields,
         retryAfter: data?.retryAfter ?? (Number(response.headers.get('Retry-After')) || undefined),
         remaining: data?.remaining,
+        remainingAttempts: data?.remainingAttempts,
         saleOpensAt: data?.saleOpensAt,
       },
     )
