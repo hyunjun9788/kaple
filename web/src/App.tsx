@@ -3,6 +3,7 @@ import { ScrollToTop } from './components/ScrollToTop'
 import { ToastProvider } from './components/Toast'
 import { Home } from './pages/Home'
 import { Placeholder } from './pages/Placeholder'
+import { TicketDetail } from './pages/TicketDetail'
 
 export default function App() {
   return (
@@ -12,7 +13,7 @@ export default function App() {
         <main className="app">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/tickets/:ticketId" element={<Placeholder title="티켓 상세" />} />
+            <Route path="/tickets/:ticketId" element={<TicketDetail />} />
             <Route path="/login" element={<Placeholder title="로그인" />} />
             <Route path="/signup" element={<Placeholder title="회원가입" />} />
             <Route path="/reservations/:id/complete" element={<Placeholder title="예약 완료" />} />
