@@ -1,14 +1,17 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { ScrollToTop } from './components/ScrollToTop'
 import { ToastProvider } from './components/Toast'
+import { Home } from './pages/Home'
 import { Placeholder } from './pages/Placeholder'
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <ToastProvider>
         <main className="app">
           <Routes>
-            <Route path="/" element={<Placeholder back={false} />} />
+            <Route path="/" element={<Home />} />
             <Route path="/tickets/:ticketId" element={<Placeholder title="티켓 상세" />} />
             <Route path="/login" element={<Placeholder title="로그인" />} />
             <Route path="/signup" element={<Placeholder title="회원가입" />} />

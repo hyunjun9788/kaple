@@ -31,3 +31,8 @@ export function formatDateTime(iso: string) {
 export function formatPrice(price: number) {
   return price === 0 ? '무료' : `${price.toLocaleString('ko-KR')}원`
 }
+
+/** 목록의 최저가: 99,000원~ */
+export function formatMinPrice(price: number) {
+  return price === 0 ? formatPrice(price) : `${formatPrice(price)}~`
+}
