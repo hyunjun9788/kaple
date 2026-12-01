@@ -7,10 +7,10 @@ import { useSession } from '../auth/session'
 import { Header } from '../components/Header'
 import { Poster } from '../components/Poster'
 import { ErrorView, Loading } from '../components/StateView'
-import { useToast } from '../components/toastContext'
 import { loadDraft, saveDraft } from '../lib/draft'
 import { formatDateTime, formatPrice } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
+import { useReserve } from '../lib/useReserve'
 
 export function TicketDetail() {
   const { ticketId = '' } = useParams()
@@ -21,7 +21,7 @@ export function TicketDetail() {
     <>
       <Header title="티켓 상세" back />
       {data ? (
-        <Booking key={data.id} ticket={data} />
+        <Booking key={data.id} ticket={data} onRefresh={reload} />
       ) : notFound ? (
         <div className="state">
           <p>{error.message}</p>
@@ -38,11 +38,14 @@ export function TicketDetail() {
   )
 }
 
-function Booking({ ticket }: { ticket: Ticket }) {
+function Booking({ ticket, onRefresh }: { ticket: Ticket; onRefresh: () => void }) {
   const session = useSession()
   const navigate = useNavigate()
-  const toast = useToast()
   const [draft, setDraft] = useState(() => loadDraft(ticket.id))
+  const { reserve: submit, submitting, error, clearError } = useReserve(ticket.id, (next) => {
+    setDraft(next)
+    onRefresh()
+  })
   // 화면에 들어온 시각을 기준으로 지난 회차를 막는다.
   const [now] = useState(() => Date.now())
 
@@ -56,22 +59,27 @@ function Booking({ ticket }: { ticket: Ticket }) {
   const quantity = Math.max(1, Math.min(draft?.quantity ?? 1, maxQuantity))
   const lostSelection = onSale && Boolean(draft) && !selected
 
-  const select = (showId: string, count: number) => setDraft(saveDraft(ticket.id, showId, count))
+  const select = (showId: string, count: number) => {
+    clearError()
+    setDraft(saveDraft(ticket.id, showId, count))
+  }
 
   const prices = ticket.shows.map((show) => show.price)
   const low = prices.length ? Math.min(...prices) : ticket.minPrice
   const high = prices.length ? Math.max(...prices) : ticket.minPrice
 
   const reserve = () => {
-    if (!selected) return
-    // 보정된 값이 저장된 값과 다르면 다시 저장한다.
-    if (draft?.quantity !== quantity) select(selected.id, quantity)
+    if (!selected || !draft) return
+    // 보정된 값이 저장된 값과 다르면 새 요청으로 다시 저장한다.
+    const current =
+      draft.quantity === quantity ? draft : saveDraft(ticket.id, selected.id, quantity)
+    setDraft(current)
     if (!session) {
       const query = new URLSearchParams({ returnTo: `/tickets/${ticket.id}` })
       navigate(`/login?${query}`, { state: { fromApp: true, reserving: true } })
       return
     }
-    toast('예약 요청은 다음 단계에서 연결합니다.')
+    submit(current)
   }
 
   const buttonLabel =
@@ -118,7 +126,7 @@ function Booking({ ticket }: { ticket: Ticket }) {
                   type="radio"
                   name="show"
                   checked={selected?.id === show.id}
-                  disabled={!isOpen(show)}
+                  disabled={submitting || !isOpen(show)}
                   onChange={() => select(show.id, Math.min(quantity, show.remaining))}
                 />
                 <span className="show-info">
@@ -145,7 +153,7 @@ function Booking({ ticket }: { ticket: Ticket }) {
               <button
                 type="button"
                 aria-label="매수 줄이기"
-                disabled={!selected || quantity <= 1}
+                disabled={submitting || !selected || quantity <= 1}
                 onClick={() => selected && select(selected.id, quantity - 1)}
               >
                 −
@@ -154,7 +162,7 @@ function Booking({ ticket }: { ticket: Ticket }) {
               <button
                 type="button"
                 aria-label="매수 늘리기"
-                disabled={!selected || quantity >= maxQuantity}
+                disabled={submitting || !selected || quantity >= maxQuantity}
                 onClick={() => selected && select(selected.id, quantity + 1)}
               >
                 +
@@ -167,12 +175,17 @@ function Booking({ ticket }: { ticket: Ticket }) {
       </div>
 
       <div className="pay-bar">
+        {error && (
+          <p className="pay-error" role="alert">
+            {error}
+          </p>
+        )}
         <div>
           <p className="ticket-sub">총 결제 금액</p>
           <p className="pay-total">{selected ? formatPrice(selected.price * quantity) : '-'}</p>
         </div>
-        <button type="button" className="button button-primary" disabled={!selected} onClick={reserve}>
-          {buttonLabel}
+        <button type="button" className="button button-primary" disabled={submitting || !selected} onClick={reserve}>
+          {submitting ? '예약 중…' : buttonLabel}
         </button>
       </div>
     </>

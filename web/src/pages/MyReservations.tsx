@@ -1,7 +1,7 @@
 import { logout } from '../api/endpoints'
 import { signOut, useSession } from '../auth/session'
 import { Header } from '../components/Header'
-import { Empty } from '../components/StateView'
+import { ReservationList } from '../components/ReservationList'
 import { useToast } from '../components/toastContext'
 
 export function MyReservations() {
@@ -27,7 +27,7 @@ export function MyReservations() {
           로그아웃
         </button>
       </div>
-      <Empty message="예약 목록은 다음 단계에서 연결합니다." />
+      {session && <ReservationList userId={session.user.id} />}
     </>
   )
 }

@@ -140,3 +140,20 @@ ul { list-style: none; }
 .field-message { font-size: 13px; color: var(--success); font-weight: 700; }
 .field-message.field-error { color: var(--danger); }
 .form > .field-message { margin-top: -10px; }
+
+.pay-bar { flex-wrap: wrap; }
+.pay-error { width: 100%; font-size: 13px; font-weight: 700; color: var(--danger); }
+.complete { padding: 48px 16px 0; text-align: center; }
+.complete > p { margin-top: 6px; font-size: 14px; color: #4b5058; }
+.complete h2 { font-size: 23px; }
+.complete-icon { width: 64px; height: 64px; margin: 0 auto 24px; border-radius: 50%; background: #e7f6ed; color: var(--success); font-size: 32px; font-weight: 900; line-height: 64px; }
+.summary { display: grid; grid-template-columns: 76px 1fr; gap: 10px 8px; margin-top: 24px; padding: 18px 16px; border: 1px solid var(--border); border-radius: 12px; text-align: left; font-size: 14px; }
+.summary dt { color: var(--sub); }
+.summary dd { min-width: 0; font-weight: 700; }
+.complete-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 20px 16px; }
+.reservations { display: grid; gap: 12px; padding: 0 16px 24px; }
+.reservations li { display: flex; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.reservations .poster { width: 64px; flex-shrink: 0; align-self: flex-start; }
+.reservations .poster-empty { font-size: 11px; padding: 4px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; background: #e7f6ed; color: var(--success); font-size: 12px; font-weight: 700; }
+.badge-off { background: var(--surface); color: var(--sub); }
