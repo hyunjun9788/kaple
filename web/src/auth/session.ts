@@ -29,6 +29,19 @@ export function saveSession(session: Session) {
   listeners.forEach((notify) => notify())
 }
 
+let signingOut = false
+
+/** 사용자가 직접 로그아웃한 경우 */
+export function signOut() {
+  signingOut = true
+  clearSession()
+}
+
+export const isSigningOut = () => signingOut
+export const resetSigningOut = () => {
+  signingOut = false
+}
+
 export function clearSession() {
   localStorage.removeItem(KEY)
   listeners.forEach((notify) => notify())

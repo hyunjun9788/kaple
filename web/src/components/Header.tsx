@@ -9,7 +9,8 @@ export function Header({ title, back = false }: { title?: ReactNode; back?: bool
   const onAuthPage = ['/login', '/signup'].includes(location.pathname)
 
   // 주소로 바로 들어온 경우에는 돌아갈 기록이 없으므로 홈으로 간다.
-  const goBack = () => (location.key === 'default' ? navigate('/', { replace: true }) : navigate(-1))
+  const goBack = () =>
+    window.history.state?.idx > 0 ? navigate(-1) : navigate('/', { replace: true })
 
   return (
     <header className="header">
